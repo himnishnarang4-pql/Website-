@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Himnish Restaurant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+:root{--dark:#161616;--orange:#e56b25;--green:#1a8a45;--bg:#f4f4f4;--line:#dcdcdc;--text:#1d1d1d}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+.wrap{max-width:720px;margin:0 auto}
+.hero{background:var(--dark);color:#fff;text-align:center;padding:calc(34px + env(safe-area-inset-top,0px)) 16px 30px}
+.hero h1{margin:0;font-size:clamp(40px,12vw,58px);font-weight:900;letter-spacing:3px;line-height:1.05}
+.hero h1 small{display:block;font-size:.5em;font-weight:700;letter-spacing:7px;color:#ffb27a;margin-top:6px}
+.hero p{margin:10px 0 0;font-size:19px}
+.nav{background:#fff;display:flex;gap:14px;justify-content:center;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+.pill{font:inherit;font-weight:700;font-size:17px;background:var(--dark);color:#fff;border:0;border-radius:14px;padding:13px 22px;cursor:pointer}
+.pill.on{background:var(--orange)}
+main{padding:20px 14px 40px;display:grid;gap:20px}
+section[hidden]{display:none}
+.card{background:#fff;border-radius:22px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{margin:0 0 12px;font-size:28px;font-weight:700}
+h3{margin:18px 0 10px;font-size:21px}
+.card p{margin:0 0 14px;font-size:18px;line-height:1.4}
+input,textarea,select{width:100%;font:inherit;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--text);margin-bottom:12px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:var(--orange)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;font-size:18px;letter-spacing:.5px;color:#fff;background:var(--orange);border:0;border-radius:14px;padding:16px;margin-top:10px;cursor:pointer}
+.btn.green{background:var(--green)}.btn.dark{background:var(--dark)}
+.menu-title{margin:6px 4px 0;font-size:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.item{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;flex-direction:column}
+.media{height:130px;display:flex;align-items:center;justify-content:center;font-size:62px;padding:8px;overflow:hidden;background:linear-gradient(135deg,#ffe3c9,#ffc79a)}
+.media svg{width:100%;height:100%;display:block}
+.media img{margin:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover}
+.item .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item h3{margin:0;font-size:22px}.price{font-size:19px;margin:0}
+.add{align-self:flex-start;font:inherit;font-weight:700;font-size:17px;color:#fff;background:var(--orange);border:0;border-radius:12px;padding:11px 22px;cursor:pointer;margin-top:auto}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:18px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;cursor:pointer}
+.total{font-size:26px;font-weight:700;margin:14px 0 0}
+#msg{margin:4px 0 0;padding:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+#msg.err,#msg.ok{padding:12px 14px;border-radius:12px;margin-bottom:6px}
+#msg.err{background:#fde8e8;color:#9b1c1c}#msg.ok{background:#e4f5ea;color:#14633a}
+.steps{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.steps li{padding:10px 14px;border-radius:12px;background:#eee;font-size:17px}
+.steps li.done{background:#e4f5ea;font-weight:700}.steps li.now{background:var(--orange);color:#fff;font-weight:700}
+.note{background:#fff6e5;border-radius:12px;padding:12px 14px;font-size:16px}
+.order{border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.order b{font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><h1>HIMNISH<small>RESTAURANT</small></h1><p>Fresh food • Fast delivery</p></header>
+<nav class="nav"><button class="pill on" id="tabOrder">Order Food</button><button class="pill" id="tabAdmin">Admin Panel</button></nav>
+<main>
+<section id="viewOrder">
+  <div class="card">
+    <h2>📦 Track Your Order</h2>
+    <p>Enter your Order ID to check your food status.</p>
+    <input id="trackId" placeholder="Example: ORD-a8K92xLmPq7" autocomplete="off" autocapitalize="off">
+    <button class="btn" id="trackBtn">TRACK ORDER</button>
+    <div id="trackOut"></div>
+  </div>
+  <h2 class="menu-title">Our Menu 🍔</h2>
+  <div class="grid" id="menu"></div>
+  <div class="card" style="margin-top:20px">
+    <h2>🛒 Your Cart</h2>
+    <div id="cartList">No items added yet.</div>
+    <div class="total">Total: ₹<span id="total">0</span></div>
+    <h3>Customer Details</h3>
+    <input id="cName" placeholder="Your name" maxlength="40" autocomplete="name">
+    <input id="cPhone" placeholder="Phone number" inputmode="tel" maxlength="20" autocomplete="tel">
+    <textarea id="cAddr" rows="3" maxlength="200" placeholder="Your address" autocomplete="street-address"></textarea>
+    <div id="msg" role="status"></div>
+    <button class="btn" id="placeBtn">PLACE ORDER</button>
+    <button class="btn green" id="waBtn">WhatsApp Order Message</button>
+  </div>
+</section>
+<section id="viewAdmin" hidden>
+  <div class="card">
+    <h2>🧑‍🍳 Admin Panel</h2>
+    <p class="note">Yeh orders sirf isi phone ke browser mein dikhte hain. Doosre phone ke orders yahan nahi aate.</p>
+    <div id="adminList"></div>
+    <button class="btn dark" id="clearBtn">Saare orders hatao</button>
+  </div>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  /* ====== YAHAN BADLO ====== */
+  var WHATSAPP="91XXXXXXXXXX";   /* country code + number, bina + aur space ke. Jaise 919876543210 */
+  var MENU=[
+    {id:1,name:"Burger",price:69,art:"burger",emoji:"🍔",img:"burger.jpg",bg:["#fff0d9","#ffd29a"]},
+    {id:2,name:"Pizza",price:129,art:"pizza",emoji:"🍕",img:"pizza.jpg",bg:["#ffe6df","#ffb9a6"]},
+    {id:3,name:"Pasta",price:85,art:"pasta",emoji:"🍝",img:"pasta.jpg",bg:["#fff7d6","#ffe08a"]},
+    {id:4,name:"Momos",price:89,art:"momos",emoji:"🥟",img:"momos.jpg",bg:["#e6f6ec","#b6e2c7"]}
+  ];  /* Photo: burger.jpg, pizza.jpg, pasta.jpg, momos.jpg ko index.html ke saath upload karo. Photo na mile to drawing dikhegi. */
+  /* ========================= */
+  var STATUS=["Received","Preparing","Out for delivery","Delivered"];
+  var $=function(i){return document.getElementById(i)};
+  var cart={};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  function load(){try{return JSON.parse(localStorage.getItem("fh_orders")||"[]")}catch(e){return[]}}
+  function save(a){try{localStorage.setItem("fh_orders",JSON.stringify(a))}catch(e){}}
+  function lines(){return MENU.filter(function(m){return cart[m.id]}).map(function(m){return{name:m.name,qty:cart[m.id],price:m.price}})}
+  function sum(ls){return ls.reduce(function(s,l){return s+l.qty*l.price},0)}
+  function say(t,k){var m=$("msg");m.textContent=t;m.className=k||""}
+
+
+  var SH='<ellipse cx="60" cy="93" rx="42" ry="5" fill="rgba(0,0,0,.14)"/>';
+  var ART={
+    burger:'<svg viewBox="0 0 120 100" role="img" aria-label="Burger">'+SH+
+      '<path d="M16 46Q16 10 60 10Q104 10 104 46Z" fill="#e39a3a"/><path d="M26 38Q30 18 60 16" stroke="#f2b861" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>'+
+      '<g fill="#fff3d6"><ellipse cx="42" cy="26" rx="4" ry="2" transform="rotate(-20 42 26)"/><ellipse cx="60" cy="21" rx="4" ry="2"/><ellipse cx="78" cy="26" rx="4" ry="2" transform="rotate(20 78 26)"/><ellipse cx="52" cy="34" rx="4" ry="2" transform="rotate(-10 52 34)"/><ellipse cx="70" cy="34" rx="4" ry="2" transform="rotate(10 70 34)"/></g>'+
+      '<path d="M10 50Q18 42 26 50T42 50T58 50T74 50T90 50T110 50L110 56L10 56Z" fill="#62b34a"/>'+
+      '<rect x="14" y="54" width="92" height="8" rx="4" fill="#e8472f"/>'+
+      '<path d="M14 61H106L96 72L84 63L72 74L60 63L48 74L36 63L24 72Z" fill="#f6c230"/>'+
+      '<rect x="12" y="62" width="96" height="14" rx="7" fill="#6a3a1d"/>'+
+      '<path d="M14 77H106Q106 91 92 91H28Q14 91 14 77Z" fill="#e39a3a"/></svg>',
+    pizza:'<svg viewBox="0 0 120 100" role="img" aria-label="Pizza">'+SH+
+      '<circle cx="60" cy="50" r="43" fill="#d98e32"/><circle cx="60" cy="50" r="37" fill="#f7c948"/><circle cx="60" cy="50" r="37" fill="none" stroke="#e8532f" stroke-width="3" opacity=".55"/>'+
+      '<g stroke="#c98b2f" stroke-width="1.6" opacity=".7"><line x1="60" y1="13" x2="60" y2="87"/><line x1="23" y1="50" x2="97" y2="50"/><line x1="34" y1="24" x2="86" y2="76"/><line x1="86" y1="24" x2="34" y2="76"/></g>'+
+      '<g fill="#c9382a"><circle cx="44" cy="34" r="6"/><circle cx="78" cy="38" r="6"/><circle cx="60" cy="58" r="6"/><circle cx="38" cy="62" r="5.5"/><circle cx="82" cy="66" r="5.5"/><circle cx="60" cy="26" r="4.5"/></g>'+
+      '<g fill="#4fa83d"><ellipse cx="52" cy="45" rx="4" ry="2" transform="rotate(30 52 45)"/><ellipse cx="72" cy="52" rx="4" ry="2" transform="rotate(-20 72 52)"/><ellipse cx="48" cy="72" rx="4" ry="2"/></g></svg>',
+    pasta:'<svg viewBox="0 0 120 100" role="img" aria-label="Pasta">'+
+      '<ellipse cx="60" cy="90" rx="44" ry="5" fill="rgba(0,0,0,.14)"/>'+
+      '<ellipse cx="60" cy="68" rx="48" ry="19" fill="#fff"/><ellipse cx="60" cy="66" rx="40" ry="14" fill="#f1efe9"/>'+
+      '<ellipse cx="60" cy="52" rx="32" ry="22" fill="#f4d35e"/>'+
+      '<g fill="none" stroke="#dba81f" stroke-width="3.2" stroke-linecap="round"><ellipse cx="60" cy="55" rx="26" ry="14"/><ellipse cx="60" cy="51" rx="18" ry="9"/><ellipse cx="60" cy="47" rx="9" ry="4.5"/><path d="M30 60Q44 74 60 70"/><path d="M90 58Q76 72 62 70"/></g>'+
+      '<ellipse cx="60" cy="38" rx="14" ry="9" fill="#c4392b"/><ellipse cx="56" cy="35" rx="5" ry="2.5" fill="#e0574a" opacity=".8"/>'+
+      '<g fill="#4fa83d"><ellipse cx="66" cy="30" rx="7" ry="3.5" transform="rotate(-35 66 30)"/><ellipse cx="55" cy="29" rx="6" ry="3" transform="rotate(30 55 29)"/></g></svg>',
+    momos:'<svg viewBox="0 0 120 100" role="img" aria-label="Momos">'+
+      '<ellipse cx="60" cy="90" rx="46" ry="5" fill="rgba(0,0,0,.14)"/>'+
+      '<ellipse cx="60" cy="70" rx="50" ry="20" fill="#fff"/><ellipse cx="60" cy="68" rx="42" ry="15" fill="#efeee8"/>'+
+      '<defs><g id="mm"><path d="M-19 8Q-19 -15 0 -15Q19 -15 19 8Q0 15 -19 8Z" fill="#fbe9c8" stroke="#d6b673" stroke-width="2"/><path d="M-12 -4L-8 -11M-5 -6L-2 -13M3 -6L6 -13M9 -4L12 -10" stroke="#d6b673" stroke-width="2" stroke-linecap="round"/></g></defs>'+
+      '<use href="#mm" x="36" y="60"/><use href="#mm" x="84" y="60"/><use href="#mm" x="60" y="48"/>'+
+      '<circle cx="104" cy="82" r="9" fill="#fff"/><circle cx="104" cy="82" r="6.5" fill="#d8402a"/></svg>'
+  };
+  function renderMenu(){
+    var g=$("menu");g.textContent="";
+    MENU.forEach(function(m){
+      var c=el("div","item"),md=el("div","media");
+      if(m.bg)md.style.background="linear-gradient(135deg,"+m.bg[0]+","+m.bg[1]+")";
+      function fallback(){if(ART[m.art])md.innerHTML=ART[m.art];else md.textContent=m.emoji}
+      if(m.img){var im=document.createElement("img");im.alt=m.name;im.loading="lazy";im.onerror=fallback;im.src=m.img;md.appendChild(im)}else fallback();
+      var b=el("div","body");b.appendChild(el("h3",0,m.name));b.appendChild(el("p","price","₹"+m.price));
+      var a=el("button","add","Add +");a.onclick=function(){cart[m.id]=(cart[m.id]||0)+1;renderCart()};
+      b.appendChild(a);c.appendChild(md);c.appendChild(b);g.appendChild(c);
+    });
+  }
+  function renderCart(){
+    var box=$("cartList"),ls=lines();box.textContent="";
+    if(!ls.length)box.textContent="No items added yet.";
+    MENU.forEach(function(m){
+      if(!cart[m.id])return;
+      var r=el("div","line"),q=el("div","qty");
+      var minus=el("button",0,"−"),plus=el("button",0,"+");
+      minus.setAttribute("aria-label","Kam karo");plus.setAttribute("aria-label","Badhao");
+      minus.onclick=function(){cart[m.id]--;if(cart[m.id]<=0)delete cart[m.id];renderCart()};
+      plus.onclick=function(){cart[m.id]++;renderCart()};
+      q.appendChild(minus);q.appendChild(el("b",0,String(cart[m.id])));q.appendChild(plus);
+      r.appendChild(el("span",0,m.name+" ₹"+m.price));r.appendChild(q);box.appendChild(r);
+    });
+    $("total").textContent=sum(ls);
+  }
+  function details(){
+    if(!lines().length){say("Pehle menu se kuch add karo.","err");return null}
+    var n=$("cName").value.trim(),a=$("cAddr").value.trim();
+    var p=$("cPhone").value.replace(/[\s-]/g,"").replace(/^(\+91|91|0)(?=\d{10}$)/,"");
+    if(!n){say("Apna naam likho.","err");return null}
+    if(!/^[6-9]\d{9}$/.test(p)){say("10 ank ka sahi phone number likho.","err");return null}
+    if(!a){say("Apna address likho.","err");return null}
+    return{name:n,phone:p,address:a};
+  }
+  function waText(o){
+    var t=["*Himnish Restaurant - New Order*"];
+    if(o.id)t.push("Order ID: "+o.id);
+    o.items.forEach(function(l){t.push(l.name+" x"+l.qty+" = ₹"+l.qty*l.price)});
+    t.push("Total: ₹"+o.total,"Naam: "+o.name,"Phone: "+o.phone,"Address: "+o.address);
+    return t.join("\n");
+  }
+  function waUrl(o){return"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(waText(o))}
+  function waReady(){return/^\d{10,15}$/.test(WHATSAPP)}
+  function newId(){
+    var c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",a=new Uint8Array(11),s="ORD-";
+    crypto.getRandomValues(a);for(var i=0;i<11;i++)s+=c[a[i]%c.length];return s;
+  }
+
+  $("placeBtn").onclick=function(){
+    var d=details();if(!d)return;
+    var ls=lines(),o={id:newId(),name:d.name,phone:d.phone,address:d.address,items:ls,total:sum(ls),status:STATUS[0],time:Date.now()};
+    var all=load();all.unshift(o);save(all);
+    cart={};renderCart();
+    var m=$("msg");m.className="ok";m.textContent="Order ho gaya! Aapka Order ID: "+o.id+". Ise save kar lo, track karne ke kaam aayega.";
+    if(waReady()){var a=el("a","btn green","WhatsApp par order bhejo");a.href=waUrl(o);a.target="_blank";a.rel="noopener";m.appendChild(a)}
+  };
+  $("waBtn").onclick=function(){
+    var d=details();if(!d)return;
+    if(!waReady()){say("WhatsApp number abhi set nahi hai. Code mein WHATSAPP badlo.","err");return}
+    var ls=lines();say("");
+    window.open(waUrl({name:d.name,phone:d.phone,address:d.address,items:ls,total:sum(ls)}),"_blank","noopener");
+  };
+
+  $("trackBtn").onclick=function(){
+    var id=$("trackId").value.trim(),out=$("trackOut");out.textContent="";
+    var o=load().filter(function(x){return x.id===id})[0];
+    if(!id){out.appendChild(el("p","note","Pehle Order ID likho."));return}
+    if(!o){out.appendChild(el("p","note","Is phone par yeh Order ID nahi mila. ID dobara check karo."));return}
+    var ul=el("ul","steps"),at=STATUS.indexOf(o.status);
+    STATUS.forEach(function(s,i){ul.appendChild(el("li",i<at||(i===at&&at===STATUS.length-1)?"done":i===at?"now":"",s))});
+    out.appendChild(ul);
+  };
+
+  function renderAdmin(){
+    var box=$("adminList"),all=load();box.textContent="";
+    if(!all.length){box.appendChild(el("p",0,"Abhi koi order nahi."));return}
+    all.forEach(function(o,idx){
+      var d=el("div","order");
+      d.appendChild(el("b",0,o.id));
+      d.appendChild(el("div",0,o.name+" • "+o.phone));
+      d.appendChild(el("div",0,o.address));
+      d.appendChild(el("div",0,o.items.map(function(l){return l.name+" x"+l.qty}).join(", ")+" — ₹"+o.total));
+      var s=document.createElement("select");s.style.marginTop="10px";
+      STATUS.forEach(function(x){var op=el("option",0,x);op.value=x;if(x===o.status)op.selected=true;s.appendChild(op)});
+      s.onchange=function(){var a=load();a[idx].status=s.value;save(a)};
+      d.appendChild(s);box.appendChild(d);
+    });
+  }
+  $("clearBtn").onclick=function(){if(confirm("Saare orders hata dene hain?")){save([]);renderAdmin()}};
+
+  function tab(admin){
+    $("viewOrder").hidden=admin;$("viewAdmin").hidden=!admin;
+    $("tabOrder").className="pill"+(admin?"":" on");$("tabAdmin").className="pill"+(admin?" on":"");
+    if(admin)renderAdmin();window.scrollTo(0,0);
+  }
+  $("tabOrder").onclick=function(){tab(false)};
+  $("tabAdmin").onclick=function(){tab(true)};
+  renderMenu();renderCart();
+})();
+</script>
+</body>
+</html>
